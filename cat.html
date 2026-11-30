@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi CAT SKD CPNS</title>
+<style>
+:root{--bg:#f4f6f8;--k:#fff;--t:#1d2d3e;--s:#5b6b7b;--g:#d9dde1;--b:#0a6ed1;--h:#107e3e;--m:#bb0000;--o:#e9730c}
+@media(prefers-color-scheme:dark){:root{--bg:#10161d;--k:#1a2330;--t:#e8edf2;--s:#9aa8b6;--g:#2c3a4a;--b:#4aa3ff;--h:#3ec46d;--m:#ff6b6b;--o:#ffa94d}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t)}
+.w{max-width:1000px;margin:0 auto;padding:16px}
+.k{background:var(--k);border:1px solid var(--g);border-radius:12px;padding:18px;margin-bottom:14px}
+h1,h2,h3{margin:0 0 8px}p{line-height:1.55}.s{color:var(--s);font-size:14px}
+button{font:inherit;border:1px solid var(--g);background:var(--k);color:var(--t);padding:9px 16px;border-radius:8px;cursor:pointer}
+button.u{background:var(--b);border-color:var(--b);color:#fff}button:disabled{opacity:.4;cursor:default}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--k);border-bottom:1px solid var(--g);padding:10px 16px;flex-wrap:wrap}
+#tm{font-weight:700;font-variant-numeric:tabular-nums;font-size:18px}#tm.hab{color:var(--m)}
+.main{display:grid;grid-template-columns:1fr 250px;gap:14px}@media(max-width:760px){.main{grid-template-columns:1fr}}
+.op{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin:8px 0;padding:12px;line-height:1.45}
+.op.p{border-color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent)}
+.op b{min-width:22px}.tag{font-size:12px;color:var(--s);text-transform:uppercase;letter-spacing:.5px}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.nav button{padding:7px 0;font-size:13px}.nav .j{background:var(--b);color:#fff;border-color:var(--b)}
+.nav .r{background:var(--o);color:#fff;border-color:var(--o)}.nav .c{outline:2px solid var(--t)}
+.sk{font-size:40px;font-weight:700}.ok{color:var(--h)}.no{color:var(--m)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--g);text-align:left;font-size:14px}
+.rv{border-left:4px solid var(--g);padding:4px 12px;margin:12px 0}.rv.ok{border-color:var(--h)}.rv.no{border-color:var(--m)}
+.hid{display:none}
+</style>
+</head>
+<body>
+<div id="mulai" class="w">
+  <div class="k">
+    <h1>Simulasi CAT SKD CPNS</h1>
+    <p class="s">Soal simulasi buatan sendiri yang meniru karakteristik SKD. Ini bukan soal asli dan bukan bocoran.</p>
+    <table>
+      <tr><th>Bagian</th><th>Soal</th><th>Penilaian</th><th>Ambang batas*</th></tr>
+      <tr><td>TWK</td><td id="nTWK"></td><td>5 poin benar, 0 salah</td><td>65</td></tr>
+      <tr><td>TIU</td><td id="nTIU"></td><td>5 poin benar, 0 salah</td><td>80</td></tr>
+      <tr><td>TKP</td><td id="nTKP"></td><td>bobot 1 sampai 5 tiap pilihan</td><td>166</td></tr>
+    </table>
+    <p class="s">*Mengacu pada Kepmen PANRB Nomor 321 Tahun 2024 untuk formasi umum. Ambang batas bisa berubah dan berbeda antarformasi, jadi periksa pengumuman resmi tahun seleksi yang kamu ikuti.</p>
+    <p>Waktu 100 menit. Kunci, pembahasan, dan nilai baru ditampilkan setelah ujian selesai. Kamu boleh kembali ke soal sebelumnya dan menandai soal ragu-ragu.</p>
+    <div id="peringatan" class="no"></div>
+    <button class="u" id="btnMulai" onclick="mulai()">Mulai ujian</button>
+  </div>
+</div>
+
+<div id="ujian" class="hid">
+  <div class="bar"><b id="info"></b><span id="tm">100:00</span><button class="u" onclick="akhiri()">Selesai ujian</button></div>
+  <div class="w main">
+    <div class="k">
+      <div class="tag" id="tag"></div>
+      <h3 id="no"></h3>
+      <p id="soal"></p>
+      <div id="opsi"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button onclick="geser(-1)" id="bPrev">← Sebelumnya</button>
+        <button onclick="ragu()" id="bRagu">Tandai ragu-ragu</button>
+        <button class="u" onclick="geser(1)" id="bNext">Berikutnya →</button>
+      </div>
+    </div>
+    <div class="k"><b>Daftar soal</b><p class="s">Biru: terjawab. Oranye: ragu-ragu.</p><div class="nav" id="nav"></div></div>
+  </div>
+</div>
+
+<div id="hasil" class="w hid"></div>
+
+<script src="soal-1.js"></script>
+<script src="soal-2.js"></script>
+<script src="soal-3.js"></script>
+<script src="soal-4.js"></script>
+<script>
+const URUT={TWK:0,TIU:1,TKP:2},AMBANG={TWK:65,TIU:80,TKP:166},DURASI=100*60;
+const $=id=>document.getElementById(id);
+let B=[],A=[],R=[],i=0,sisa=DURASI,iv=null,selesai=false;
+function ambil(){B=(window.BANK||[]).slice().sort((a,b)=>URUT[a.s]-URUT[b.s]||a.id.localeCompare(b.id));
+  ['TWK','TIU','TKP'].forEach(s=>$('n'+s).textContent=B.filter(q=>q.s===s).length+' soal');
+  const ids=new Set(B.map(q=>q.id));let p=[];
+  if(B.length!==110)p.push('Jumlah soal terbaca '+B.length+', bukan 110. Pastikan soal-1.js sampai soal-4.js ada di folder yang sama.');
+  if(ids.size!==B.length)p.push('Ada ID soal ganda.');
+  $('peringatan').textContent=p.join(' ');$('btnMulai').disabled=!B.length}
+function mulai(){A=B.map(()=>null);R=B.map(()=>false);i=0;sisa=DURASI;selesai=false;
+  $('mulai').classList.add('hid');$('ujian').classList.remove('hid');
+  iv=setInterval(()=>{sisa--;tik();if(sisa<=0)selesaiUjian()},1000);tik();tampil()}
+function tik(){const m=Math.floor(sisa/60),d=sisa%60;$('tm').textContent=String(m).padStart(2,'0')+':'+String(d).padStart(2,'0');$('tm').classList.toggle('hab',sisa<300)}
+function tampil(){const q=B[i];$('info').textContent='Soal '+(i+1)+'/'+B.length;$('tag').textContent=q.s;
+  $('no').textContent='Soal nomor '+(i+1);$('soal').textContent=q.q;
+  const o=$('opsi');o.innerHTML='';
+  q.o.forEach((t,j)=>{const b=document.createElement('button');b.className='op'+(A[i]===j?' p':'');
+    const l=document.createElement('b');l.textContent='ABCDE'[j]+'.';const s=document.createElement('span');s.textContent=t;
+    b.append(l,s);b.onclick=()=>{A[i]=j;tampil()};o.appendChild(b)});
+  $('bPrev').disabled=i===0;$('bNext').disabled=i===B.length-1;
+  $('bRagu').textContent=R[i]?'Batalkan ragu-ragu':'Tandai ragu-ragu';
+  const n=$('nav');n.innerHTML='';
+  B.forEach((_,k)=>{const b=document.createElement('button');b.textContent=k+1;
+    b.className=(R[k]?'r':A[k]!==null?'j':'')+(k===i?' c':'');b.onclick=()=>{i=k;tampil()};n.appendChild(b)});
+  window.scrollTo(0,0)}
+function geser(d){i=Math.max(0,Math.min(B.length-1,i+d));tampil()}
+function ragu(){R[i]=!R[i];tampil()}
+function akhiri(){const kosong=A.filter(a=>a===null).length;
+  if(confirm('Akhiri ujian sekarang?'+(kosong?'\n'+kosong+' soal belum dijawab.':'')))selesaiUjian()}
+function poin(q,a){if(a===null)return 0;return q.sc?q.sc[a]:(a===q.k?5:0)}
+function selesaiUjian(){if(selesai)return;selesai=true;clearInterval(iv);
+  const S={TWK:{p:0,b:0,s:0,x:0,n:0},TIU:{p:0,b:0,s:0,x:0,n:0},TKP:{p:0,n:0,x:0}};
+  B.forEach((q,k)=>{const r=S[q.s],a=A[k];r.n++;
+    if(a===null){r.x++;return}
+    r.p+=poin(q,a);if(q.s!=='TKP'){if(a===q.k)r.b++;else r.s++}});
+  const tot=S.TWK.p+S.TIU.p+S.TKP.p;
+  const baris=['TWK','TIU','TKP'].map(s=>{const r=S[s],lulus=r.p>=AMBANG[s];
+    return `<tr><td>${s}</td><td>${s==='TKP'?'-':r.b+' benar / '+r.s+' salah'}</td><td>${r.x}</td><td><b>${r.p}</b></td><td>${AMBANG[s]}</td><td class="${lulus?'ok':'no'}">${lulus?'Terpenuhi':'Belum'}</td></tr>`}).join('');
+  const sem=['TWK','TIU','TKP'].map(s=>{const m=s==='TKP'?225:s==='TWK'?150:175;return s+' '+Math.round(S[s].p/m*100)+'%'}).join(' | ');
+  let h=`<div class="k"><h1>Hasil simulasi</h1><div class="sk">${tot}<span class="s" style="font-size:16px"> / 550</span></div>
+  <p class="s">Sisa waktu ${Math.floor(sisa/60)} menit. Ketuntasan per bagian: ${sem}</p>
+  <table><tr><th>Bagian</th><th>Benar/Salah</th><th>Kosong</th><th>Skor</th><th>Ambang*</th><th>Status</th></tr>${baris}</table>
+  <p class="s">*Acuan Kepmen PANRB 321/2024 (formasi umum). Periksa ketentuan resmi terbaru. Kelulusan resmi mensyaratkan ketiga ambang batas terpenuhi.</p>
+  <button class="u" onclick="location.reload()">Ulangi simulasi</button></div>`;
+  const lemah={};B.forEach((q,k)=>{const maks=q.sc?Math.max(...q.sc):5;if(poin(q,A[k])<maks){lemah[q.s+' - '+q.t]=(lemah[q.s+' - '+q.t]||0)+1}});
+  const ls=Object.entries(lemah).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  h+=`<div class="k"><h2>Materi yang perlu diperkuat</h2>${ls.length?'<table>'+ls.map(([m,n])=>`<tr><td>${m}</td><td>${n} soal kurang tepat</td></tr>`).join('')+'</table>':'<p>Semua jawaban sudah optimal.</p>'}</div>`;
+  h+='<div class="k"><h2>Pembahasan</h2><div id="rv"></div></div>';
+  $('ujian').classList.add('hid');$('hasil').classList.remove('hid');$('hasil').innerHTML=h;
+  const rv=$('rv');
+  B.forEach((q,k)=>{const a=A[k],m=q.sc?Math.max(...q.sc):5,p=poin(q,a),benar=p===m;
+    const kunci=q.sc?q.sc.indexOf(m):q.k;
+    const d=document.createElement('div');d.className='rv '+(benar?'ok':'no');
+    const j=document.createElement('p');j.innerHTML='<b></b>';j.firstChild.textContent=`${k+1}. [${q.s}] ${q.q}`;d.appendChild(j);
+    q.o.forEach((t,x)=>{const l=document.createElement('div');l.className='s';
+      l.textContent=`${'ABCDE'[x]}. ${t}`+(q.sc?` (bobot ${q.sc[x]})`:'')+(x===kunci?'  ✔ terbaik':'')+(x===a?'  ← jawabanmu':'');
+      if(x===kunci)l.style.fontWeight='700';d.appendChild(l)});
+    const e=document.createElement('p');e.textContent=(a===null?'Tidak dijawab. ':'Skor soal: '+p+'/'+m+'. ')+(q.e||'');d.appendChild(e);rv.appendChild(d)})}
+ambil();
+</script>
+</body>
+</html>
