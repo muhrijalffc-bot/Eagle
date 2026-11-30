@@ -35,11 +35,11 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
     <p class="s">Soal simulasi buatan sendiri yang meniru karakteristik SKD. Ini bukan soal asli dan bukan bocoran.</p>
     <table>
       <tr><th>Bagian</th><th>Soal</th><th>Penilaian</th><th>Ambang batas*</th></tr>
-      <tr><td>TWK</td><td id="nTWK"></td><td>5 poin benar, 0 salah</td><td>65</td></tr>
-      <tr><td>TIU</td><td id="nTIU"></td><td>5 poin benar, 0 salah</td><td>80</td></tr>
-      <tr><td>TKP</td><td id="nTKP"></td><td>bobot 1 sampai 5 tiap pilihan</td><td>166</td></tr>
+      <tr><td>TWK</td><td id="nTWK"></td><td>5 poin benar, 0 salah</td><td><input id="aTWK" type="number" min="0" value="65" style="width:76px"></td></tr>
+      <tr><td>TIU</td><td id="nTIU"></td><td>5 poin benar, 0 salah</td><td><input id="aTIU" type="number" min="0" value="80" style="width:76px"></td></tr>
+      <tr><td>TKP</td><td id="nTKP"></td><td>bobot 1 sampai 5 tiap pilihan</td><td><input id="aTKP" type="number" min="0" value="166" style="width:76px"></td></tr>
     </table>
-    <p class="s">*Mengacu pada Kepmen PANRB Nomor 321 Tahun 2024 untuk formasi umum. Ambang batas bisa berubah dan berbeda antarformasi, jadi periksa pengumuman resmi tahun seleksi yang kamu ikuti.</p>
+    <p class="s">*Nilai awal 65, 80, dan 166 berasal dari Kepmen PANRB 321/2024. Untuk seleksi CPNS 2026 berlaku Kepmen PANRB 674/2026 yang nilai ambang batasnya belum saya verifikasi, dan ambang TKP bisa berbeda antarseleksi (mis. 156 pada SKD sekolah kedinasan 2026). Kamu bisa mengubah angka di kolom ini sesuai dokumen resmi. Kelulusan resmi juga bergantung pada peringkat dan formasi.</p>
     <p>Waktu 100 menit. Kunci, pembahasan, dan nilai baru ditampilkan setelah ujian selesai. Kamu boleh kembali ke soal sebelumnya dan menandai soal ragu-ragu.</p>
     <div id="peringatan" class="no"></div>
     <button class="u" id="btnMulai" onclick="mulai()">Mulai ujian</button>
@@ -80,7 +80,7 @@ function ambil(){B=(window.BANK||[]).slice().sort((a,b)=>URUT[a.s]-URUT[b.s]||a.
   if(B.length!==110)p.push('Jumlah soal terbaca '+B.length+', bukan 110. Pastikan soal-1.js sampai soal-4.js ada di folder yang sama.');
   if(ids.size!==B.length)p.push('Ada ID soal ganda.');
   $('peringatan').textContent=p.join(' ');$('btnMulai').disabled=!B.length}
-function mulai(){A=B.map(()=>null);R=B.map(()=>false);i=0;sisa=DURASI;selesai=false;
+function mulai(){['TWK','TIU','TKP'].forEach(k=>{const v=parseInt($('a'+k).value,10);if(!isNaN(v)&&v>=0)AMBANG[k]=v});A=B.map(()=>null);R=B.map(()=>false);i=0;sisa=DURASI;selesai=false;
   $('mulai').classList.add('hid');$('ujian').classList.remove('hid');
   iv=setInterval(()=>{sisa--;tik();if(sisa<=0)selesaiUjian()},1000);tik();tampil()}
 function tik(){const m=Math.floor(sisa/60),d=sisa%60;$('tm').textContent=String(m).padStart(2,'0')+':'+String(d).padStart(2,'0');$('tm').classList.toggle('hab',sisa<300)}
@@ -113,7 +113,7 @@ function selesaiUjian(){if(selesai)return;selesai=true;clearInterval(iv);
   let h=`<div class="k"><h1>Hasil simulasi</h1><div class="sk">${tot}<span class="s" style="font-size:16px"> / 550</span></div>
   <p class="s">Sisa waktu ${Math.floor(sisa/60)} menit. Ketuntasan per bagian: ${sem}</p>
   <table><tr><th>Bagian</th><th>Benar/Salah</th><th>Kosong</th><th>Skor</th><th>Ambang*</th><th>Status</th></tr>${baris}</table>
-  <p class="s">*Acuan Kepmen PANRB 321/2024 (formasi umum). Periksa ketentuan resmi terbaru. Kelulusan resmi mensyaratkan ketiga ambang batas terpenuhi.</p>
+  <p class="s">*Sesuai angka yang kamu isi di layar awal. Pastikan cocok dengan Kepmen PANRB yang berlaku untuk seleksi yang kamu ikuti. Kelulusan resmi mensyaratkan ketiga ambang batas terpenuhi dan juga bergantung pada peringkat formasi.</p>
   <button class="u" onclick="location.reload()">Ulangi simulasi</button></div>`;
   const lemah={};B.forEach((q,k)=>{const maks=q.sc?Math.max(...q.sc):5;if(poin(q,A[k])<maks){lemah[q.s+' - '+q.t]=(lemah[q.s+' - '+q.t]||0)+1}});
   const ls=Object.entries(lemah).sort((a,b)=>b[1]-a[1]).slice(0,8);
