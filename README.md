@@ -122,6 +122,7 @@ const HALAMAN = [
   {nama:"Saving",     ket:"Catat pemasukan dan pengeluaran harian, atur saldo awal, dan kejar target menabung.",  href:"saving.html",   warna:"#2dd4bf"},
   {nama:"To Do List", ket:"To-do list bergaya pastel dengan daftar, tanggal, dan jam.",                           href:"todolist.html", warna:"#f472b6"},
   {nama:"My file",    ket:"Halaman privasi untuk menyimpan foto atau video dengan sandi.",                        href:"neptune.html",  warna:"#60a5fa"}
+  {nama:"Simulasi SKD", ket:"Latihan soal CPNS: TWK, TIU, dan TKP, lengkap dengan timer dan pembahasan.", href:"skd.html", warna:"#fbbf24"},
 ];
 /* ================================================ */
 
